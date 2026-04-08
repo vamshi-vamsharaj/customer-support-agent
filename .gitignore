@@ -1,0 +1,75 @@
+# =============================================================
+# CustomerSupport OpenEnv — .gitignore
+# =============================================================
+
+# --- Secrets (NEVER commit these) ---
+.env
+*.key
+*.pem
+*.cert
+*.p12
+*_secret*
+*_token*
+
+# --- Python bytecode ---
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+
+# --- Distribution / packaging ---
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+MANIFEST
+*.whl
+*.tar.gz
+
+# --- Virtual environments ---
+.venv/
+venv/
+env/
+ENV/
+.virtualenv/
+
+# --- Testing & coverage ---
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+*.junit.xml
+nosetests.xml
+
+# --- Logs ---
+*.log
+logs/
+*.log.*
+
+# --- IDE & editor ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# --- Type checking ---
+.mypy_cache/
+.dmypy.json
+.pytype/
+
+# --- Jupyter ---
+.ipynb_checkpoints/
+*.ipynb
+
+# --- Docker ---
+.dockerignore
+
+# --- OS ---
+*.orig
+*.bak

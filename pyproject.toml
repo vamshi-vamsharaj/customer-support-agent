@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "customer_support_openenv"
+version = "0.1.0"
+description = "Autonomous customer support environment for OpenEnv Hackathon"
+authors = [{name = "Your Name", email = "email@example.com"}]
+# This solves the "Missing required dependency" error
+dependencies = [
+    "openenv-core>=0.2.0",
+    "fastapi>=0.100.0",
+    "uvicorn>=0.20.0",
+    "pydantic>=2.0.0",
+    "openai>=1.0.0",
+    "python-dotenv>=1.0.0"
+]
+requires-python = ">=3.10"
+
+# This solves the "Missing [project.scripts] server entry point" error
+[project.scripts]
+server = "server.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

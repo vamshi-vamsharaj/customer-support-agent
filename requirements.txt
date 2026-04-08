@@ -1,0 +1,27 @@
+# CustomerSupport OpenEnv — Python Dependencies
+# Install: pip install -r requirements.txt
+
+# --- Web server ---
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+
+# --- Data validation (core to OpenEnv spec) ---
+pydantic==2.8.2
+
+# --- LLM client (Hackathon requirement: all LLM calls via OpenAI client) ---
+openai==1.51.0
+
+# --- HTTP client (used by HTTPEnvClient in client.py) ---
+requests==2.32.3
+
+# --- Numeric ops (reward clamping) ---
+numpy==1.26.4
+
+# --- Environment variable loading ---
+python-dotenv==1.0.1
+
+# --- Templating (observation rendering support) ---
+jinja2==3.1.4
+
+# --- Async HTTP (FastAPI test client) ---
+httpx==0.27.2

@@ -1,0 +1,151 @@
+# openenv.yaml — OpenEnv Hackathon metadata
+# This file is parsed by `openenv validate`. Do NOT rename or restructure it.
+
+
+name: CustomerSupport-OpenEnv
+version: "1.0.0"
+description: >
+  An autonomous customer support environment where an AI agent resolves
+  real-world support tickets through multi-step interaction.
+  Models the full support workflow: triage → information retrieval → resolution.
+
+author: "OpenEnv Hackathon Submission"
+domain: customer-support
+tags:
+  - customer-support
+  - multi-step
+  - reinforcement-learning
+  - nlp
+
+# API specification
+api:
+  base_url: "http://localhost:7860"
+  endpoints:
+    reset:
+      method: POST
+      path: /reset
+      description: Start a new support ticket episode
+      request_schema:
+        type: object
+        properties:
+          difficulty:
+            type: string
+            enum: [easy, medium, hard]
+            description: Optional difficulty tier. Omit for random.
+        required: []
+      response_schema:
+        type: object
+        required: [observation, episode_id]
+        properties:
+          observation:
+            type: object
+          episode_id:
+            type: string
+          info:
+            type: object
+
+    step:
+      method: POST
+      path: /step
+      description: Submit an agent action and receive reward + next observation
+      request_schema:
+        type: object
+        required: [action_type, response]
+        properties:
+          action_type:
+            type: string
+            enum: [triage, retrieve, resolve]
+          response:
+            type: string
+            maxLength: 5000
+      response_schema:
+        type: object
+        required: [observation, reward, done, info]
+        properties:
+          observation:
+            type: object
+          reward:
+            type: number
+            minimum: 0.0
+            maximum: 1.0
+          done:
+            type: boolean
+          info:
+            type: object
+
+    state:
+      method: GET
+      path: /state
+      description: Get current state snapshot without advancing the episode
+      response_schema:
+        type: object
+        required: [episode_id, case_id, current_stage, step_count, done]
+
+    health:
+      method: GET
+      path: /health
+      description: Health check for deployment gate
+      response_schema:
+        type: object
+        required: [status]
+        properties:
+          status:
+            type: string
+            enum: [ok]
+
+# Task specification
+tasks:
+  - id: ticket_triage
+    name: "Ticket Triage"
+    difficulty: easy
+    description: "Identify category, urgency, sentiment, and reasoning for a support ticket."
+    action_type: triage
+    reward_range: [0.0, 1.0]
+
+  - id: info_retrieval
+    name: "Information Retrieval"
+    difficulty: medium
+    description: "Retrieve relevant order data and cite applicable internal policies."
+    action_type: retrieve
+    reward_range: [0.0, 1.0]
+
+  - id: ticket_resolution
+    name: "Ticket Resolution"
+    difficulty: hard
+    description: "Produce a full structured resolution recommendation covering all required elements."
+    action_type: resolve
+    reward_range: [0.0, 1.0]
+
+# Environment configuration
+environment:
+  max_steps: 5
+  episode_structure: sequential
+  workflow:
+    - ticket_triage
+    - info_retrieval
+    - ticket_resolution
+  reward_function:
+    type: dense
+    formula: "clamp(step_score - 0.02*steps_taken + final_bonus, 0.0, 1.0)"
+    final_bonus_condition: "done AND step_score >= 0.8"
+    final_bonus_value: 0.10
+
+# Dataset
+dataset:
+  total_cases: 12
+  easy: 4
+  medium: 4
+  hard: 4
+  random_seed: 42
+
+entrypoint: "server.app:app"
+# Docker
+docker:
+  dockerfile: "server/Dockerfile"
+  port: 7860
+  health_endpoint: /health
+
+# Reproducibility
+reproducibility:
+  random_seed: 42
+  deterministic_grader: true
